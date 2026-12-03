@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dicaccords</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --easy: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px;
+      padding-bottom: 32px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      letter-spacing: 0.3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cols-switch {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .cols-switch button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cols-switch button.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--surface-2);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-easy {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 100%;
+      padding: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-easy.active {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border-color: var(--easy);
+    }
+
+    .quick-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .quick-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--surface-2);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--accent-2);
+      color: #fff;
+      border-color: var(--accent-2);
+    }
+
+    .info-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+
+    .info-bar strong {
+      color: var(--text);
+    }
+
+    .easy-panel {
+      display: none;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .easy-panel.show {
+      display: block;
+    }
+
+    .easy-panel-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #4ade80;
+      margin-bottom: 6px;
+    }
+
+    .easy-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .easy-tag {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+      position: relative;
+    }
+
+    .card:active {
+      transform: scale(0.97);
+    }
+
+    .card.playing {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .card-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+      margin-bottom: 2px;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .badge-easy {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.62rem;
+    }
+
+    .fret-text {
+      font-size: 0.66rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-family: monospace;
+    }
+
+    svg.diagram {
+      width: 100%;
+      max-width: 110px;
+      height: auto;
+      display: block;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Dicaccords</h1>
+    <div class="cols-switch" aria-label="Nombre de colonnes">
+      <button type="button" data-cols="2">2</button>
+      <button type="button" data-cols="3" class="active">3</button>
+      <button type="button" data-cols="4">4</button>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="search-row">
+      <input type="text" id="chordInput" value="Am6/B" placeholder="Ex: Am6/B, Cmaj7, F#m7b5, G/B..." autocomplete="off" />
+      <button type="button" class="btn" id="searchBtn">Voir</button>
+    </div>
+
+    <div class="quick-row" id="quickRow">
+      <button type="button" class="chip active" data-chord="Am6/B">Am6/B</button>
+      <button type="button" class="chip" data-chord="C">C</button>
+      <button type="button" class="chip" data-chord="Am">Am</button>
+      <button type="button" class="chip" data-chord="G/B">G/B</button>
+      <button type="button" class="chip" data-chord="D/F#">D/F#</button>
+      <button type="button" class="chip" data-chord="Fmaj7">Fmaj7</button>
+      <button type="button" class="chip" data-chord="Bm7">Bm7</button>
+      <button type="button" class="chip" data-chord="E7">E7</button>
+    </div>
+
+    <button type="button" class="btn btn-easy" id="easyBtn">
+      <span>✨</span>
+      <span>Accords + simples</span>
+    </button>
+  </section>
+
+  <div class="easy-panel" id="easyPanel">
+    <div class="easy-panel-title">Alternatives plus faciles à jouer :</div>
+    <div class="easy-list" id="easyList"></div>
+  </div>
+
+  <div class="info-bar">
+    <span id="chordTitle"><strong>Am6/B</strong> — La, Do, Mi, Fa# (basse Si)</span>
+    <span id="countText">0 grilles</span>
+  </div>
+
+  <main class="grid cols-3" id="grid"></main>
+
+  <script>
+    const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const NOTES_FR = ['Do', 'Do#', 'Ré', 'Ré#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+    const OPEN_STRINGS = [4, 9, 2, 7, 11, 4];
+    const OPEN_MIDI = [40, 45, 50, 55, 59, 64];
+
+    const CHORD_FORMULAS = {
+      '': [0, 4, 7],
+      'm': [0, 3, 7],
+      '7': [0, 4, 7, 10],
+      'maj7': [0, 4, 7, 11],
+      'M7': [0, 4, 7, 11],
+      'm7': [0, 3, 7, 10],
+      '6': [0, 4, 7, 9],
+      'm6': [0, 3, 7, 9],
+      'sus2': [0, 2, 7],
+      'sus4': [0, 5, 7],
+      '7sus4': [0, 5, 7, 10],
+      'dim': [0, 3, 6],
+      'dim7': [0, 3, 6, 9],
+      'm7b5': [0, 3, 6, 10],
+      'aug': [0, 4, 8],
+      'add9': [0, 4, 7, 2],
+      'madd9': [0, 3, 7, 2],
+      '9': [0, 4, 7, 10, 2],
+      'm9': [0, 3, 7, 10, 2],
+      '5': [0, 7]
+    };
+
+    const ENHARMONIC = {
+      'DB': 'C#', 'EB': 'D#', 'GB': 'F#', 'AB': 'G#', 'BB': 'A#',
+      'CB': 'B', 'FB': 'E', 'E#': 'F', 'B#': 'C'
+    };
+
+    let audioCtx = null;
+    let easyMode = false;
+    let currentChord = 'Am6/B';
+
+    function normalizeNote(n) {
+      if (!n) return null;
+      const up = n.toUpperCase();
+      if (ENHARMONIC[up]) return ENHARMONIC[up];
+      return NOTES.includes(up) ? up : null;
+    }
+
+    function parseChord(input) {
+      const clean = input.trim().replace(/\s+/g, '');
+      const parts = clean.split('/');
+      const main = parts[0];
+      const bassRaw = parts[1] || null;
+
+      const match = main.match(/^([A-Ga-g][#b]?)(.*)$/);
+      if (!match) return null;
+
+      const root = normalizeNote(match[1]);
+      if (!root) return null;
+
+      const quality = match[2] || '';
+      const formula = CHORD_FORMULAS[quality];
+      if (!formula) return null;
+
+      const rootIdx = NOTES.indexOf(root);
+      const chordNotes = formula.map(interval => (rootIdx + interval) % 12);
+
+      let bassIdx = rootIdx;
+      if (bassRaw) {
+        const bassNote = normalizeNote(bassRaw);
+        if (!bassNote) return null;
+        bassIdx = NOTES.indexOf(bassNote);
+      }
+
+      return {
+        raw: clean,
+        root,
+        rootIdx,
+        quality,
+        chordNotes,
+        bassIdx,
+        hasSlash: Boolean(bassRaw)
+      };
+    }
+
+    function getEasyAlternatives(parsed) {
+      const alts = [];
+      const root = parsed.root;
+      const q = parsed.quality;
+
+      if (parsed.hasSlash) {
+        alts.push(root + q);
+        const bassNote = NOTES[parsed.bassIdx];
+        alts.push(bassNote + '7sus4');
+        alts.push(bassNote + 'm7');
+      }
+
+      if (q === 'm6') alts.push(root + 'm', root + 'm7');
+      else if (q === 'maj7' || q === 'M7') alts.push(root, root + '6');
+      else if (q === 'm7b5') alts.push(root + 'm', root + 'dim');
+      else if (q === '7sus4') alts.push(root + '7', root + 'sus4');
+      else if (q === '9' || q === 'add9') alts.push(root + '7', root);
+      else if (q === 'm9' || q === 'madd9') alts.push(root + 'm7', root + 'm');
+      else if (q === '7' || q === '6') alts.push(root);
+      else if (q === 'm7') alts.push(root + 'm');
+
+      return [...new Set(alts)].filter(a => a.toLowerCase() !== parsed.raw.toLowerCase());
+    }
+
+    function generateVoicings(parsed) {
+      const targetSet = new Set(parsed.chordNotes);
+      if (parsed.hasSlash) targetSet.add(parsed.bassIdx);
+
+      const results = [];
+      const seen = new Set();
+
+      for (let startFret = 0; startFret <= 12; startFret++) {
+        const minF = startFret === 0 ? 1 : startFret;
+        const maxF = startFret === 0 ? 4 : startFret + 3;
+
+        for (let bassString = 0; bassString <= 2; bassString++) {
+          const bassChoices = [];
+          if ((OPEN_STRINGS[bassString] % 12) === parsed.bassIdx) {
+            bassChoices.push(0);
+          }
+          for (let f = minF; f <= maxF; f++) {
+            if (((OPEN_STRINGS[bassString] + f) % 12) === parsed.bassIdx) {
+              bassChoices.push(f);
+            }
+          }
+
+          for (const bf of bassChoices) {
+            const stringOptions = [];
+            for (let s = 0; s < 6; s++) {
+              if (s < bassString) {
+                stringOptions.push([-1]);
+              } else if (s === bassString) {
+                stringOptions.push([bf]);
+              } else {
+                const opts = [];
+                if (targetSet.has(OPEN_STRINGS[s] % 12)) opts.push(0);
+                for (let f = minF; f <= maxF; f++) {
+                  if (targetSet.has((OPEN_STRINGS[s] + f) % 12)) opts.push(f);
+                }
+                if (opts.length === 0) opts.push(-1);
+                stringOptions.push(opts);
+              }
+            }
+
+            function backtrack(s, current) {
+              if (results.length >= 60) return;
+              if (s === 6) {
+                const key = current.join(',');
+                if (seen.has(key)) return;
+
+                const playedNotes = new Set();
+                let frettedCount = 0;
+                let maxFret = 0;
+                let minFret = 99;
+
+                for (let i = 0; i < 6; i++) {
+                  const f = current[i];
+                  if (f >= 0) {
+                    playedNotes.add((OPEN_STRINGS[i] + f) % 12);
+                    if (f > 0) {
+                      frettedCount++;
+                      if (f > maxFret) maxFret = f;
+                      if (f < minFret) minFret = f;
+                    }
+                  }
+                }
+
+                const requiredCount = Math.min(3, targetSet.size);
+                let matchCount = 0;
+                targetSet.forEach(n => { if (playedNotes.has(n)) matchCount++; });
+                if (matchCount < requiredCount) return;
+
+                const span = frettedCount > 0 ? (maxFret - minFret) : 0;
+                if (span > 3) return;
+
+                const openCount = current.filter(f => f === 0).length;
+                const muteCount = current.filter(f => f === -1).length;
+                const difficulty = (minFret === 99 ? 0 : minFret * 1.2) + span * 2 + frettedCount - openCount * 1.5 + muteCount * 0.5;
+
+                seen.add(key);
+                results.push({
+                  frets: [...current],
+                  minFret: minFret === 99 ? 0 : minFret,
+                  maxFret,
+                  difficulty,
+                  isEasy: difficulty <= 5.5 && maxFret <= 5
+                });
+                return;
+              }
+
+              const opts = stringOptions[s];
+              for (let i = 0; i < Math.min(opts.length, 2); i++) {
+                current.push(opts[i]);
+                backtrack(s + 1, current);
+                current.pop();
+              }
+            }
+
+            backtrack(0, []);
+          }
+        }
+      }
+
+      if (easyMode) {
+        results.sort((a, b) => a.difficulty - b.difficulty);
+      } else {
+        results.sort((a, b) => a.minFret - b.minFret || a.difficulty - b.difficulty);
+      }
+
+      return results.slice(0, 24);
+    }
+
+    function createDiagramSVG(voicing) {
+      const { frets, maxFret } = voicing;
+      const baseFret = maxFret > 4 ? Math.min(...frets.filter(f => f > 0)) : 1;
+      const w = 100, h = 112;
+      const padL = 16, padR = 10, padT = 18, padB = 10;
+      const cols = 5, rows = 4;
+      const cw = (w - padL - padR) / cols;
+      const ch = (h - padT - padB) / rows;
+
+      let svg = `<svg class="diagram" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+
+      if (baseFret === 1) {
+        svg += `<line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#f8fafc" stroke-width="3" />`;
+      } else {
+        svg += `<text x="3" y="${padT + ch * 0.7}" fill="#38bdf8" font-size="10" font-weight="bold">${baseFret}</text>`;
+      }
+
+      for (let r = 0; r <= rows; r++) {
+        const y = padT + r * ch;
+        svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#475569" stroke-width="1" />`;
+      }
+
+      for (let c = 0; c <= cols; c++) {
+        const x = padL + c * cw;
+        svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${h - padB}" stroke="#64748b" stroke-width="1.2" />`;
+      }
+
+      for (let s = 0; s < 6; s++) {
+        const f = frets[s];
+        const x = padL + s * cw;
+        if (f === -1) {
+          svg += `<text x="${x}" y="${padT - 5}" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="bold">×</text>`;
+        } else if (f === 0) {
+          svg += `<circle cx="${x}" cy="${padT - 8}" r="3.2" fill="none" stroke="#38bdf8" stroke-width="1.5" />`;
+        } else {
+          const rel = f - baseFret + 1;
+          if (rel >= 1 && rel <= rows) {
+            const y = padT + (rel - 0.5) * ch;
+            svg += `<circle cx="${x}" cy="${y}" r="5.2" fill="#38bdf8" />`;
+          }
+        }
+      }
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function playChord(frets, cardEl) {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      document.querySelectorAll('.card.playing').forEach(el => el.classList.remove('playing'));
+      if (cardEl) {
+        cardEl.classList.add('playing');
+        setTimeout(() => cardEl.classList.remove('playing'), 900);
+      }
+
+      const now = audioCtx.currentTime;
+      let delay = 0;
+
+      for (let s = 0; s < 6; s++) {
+        const f = frets[s];
+        if (f >= 0) {
+          const midi = OPEN_MIDI[s] + f;
+          const freq = 440 * Math.pow(2, (midi - 69) / 12);
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + delay);
+
+          gain.gain.setValueAtTime(0.001, now + delay);
+          gain.gain.linearRampToValueAtTime(0.18, now + delay + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 1.4);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now + delay);
+          osc.stop(now + delay + 1.45);
+          delay += 0.045;
+        }
+      }
+    }
+
+    function render() {
+      const inputVal = document.getElementById('chordInput').value.trim();
+      currentChord = inputVal || 'Am6/B';
+      const parsed = parseChord(currentChord);
+      const grid = document.getElementById('grid');
+      const titleEl = document.getElementById('chordTitle');
+      const countEl = document.getElementById('countText');
+      const easyPanel = document.getElementById('easyPanel');
+      const easyList = document.getElementById('easyList');
+
+      document.querySelectorAll('.chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.chord.toLowerCase() === currentChord.toLowerCase());
+      });
+
+      if (!parsed) {
+        titleEl.innerHTML = `<strong>${currentChord}</strong> — Format non reconnu`;
+        countEl.textContent = '0 grilles';
+        easyPanel.classList.remove('show');
+        grid.innerHTML = `<div class="empty">Accord non reconnu. Essaie par exemple : <strong>Am6/B</strong>, <strong>Cmaj7</strong>, <strong>G/B</strong>, <strong>F#m7b5</strong>.</div>`;
+        return;
+      }
+
+      const notesFr = parsed.chordNotes.map(i => NOTES_FR[i]).join(', ');
+      const bassFr = parsed.hasSlash ? ` (basse ${NOTES_FR[parsed.bassIdx]})` : '';
+      titleEl.innerHTML = `<strong>${parsed.raw}</strong> — ${notesFr}${bassFr}`;
+
+      if (easyMode) {
+        const alts = getEasyAlternatives(parsed);
+        if (alts.length > 0) {
+          easyList.innerHTML = alts.map(a => `<button type="button" class="easy-tag" data-chord="${a}">${a}</button>`).join('');
+          easyPanel.classList.add('show');
+        } else {
+          easyPanel.classList.remove('show');
+        }
+      } else {
+        easyPanel.classList.remove('show');
+      }
+
+      const voicings = generateVoicings(parsed);
+      countEl.textContent = `${voicings.length} grille${voicings.length > 1 ? 's' : ''}`;
+
+      if (voicings.length === 0) {
+        grid.innerHTML = `<div class="empty">Aucune grille jouable trouvée pour cet accord.</div>`;
+        return;
+      }
+
+      grid.innerHTML = '';
+      voicings.forEach((v, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const fretStr = v.frets.map(f => (f === -1 ? 'x' : f)).join(' ');
+        card.innerHTML = `
+          <div class="card-top">
+            <span>#${idx + 1}</span>
+            ${v.isEasy ? '<span class="badge-easy">Facile</span>' : ''}
+          </div>
+          ${createDiagramSVG(v)}
+          <div class="fret-text">${fretStr}</div>
+        `;
+        card.addEventListener('click', () => playChord(v.frets, card));
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', render);
+    document.getElementById('chordInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') render();
+    });
+
+    document.getElementById('quickRow').addEventListener('click', e => {
+      if (e.target.classList.contains('chip')) {
+        document.getElementById('chordInput').value = e.target.dataset.chord;
+        render();
+      }
+    });
+
+    document.getElementById('easyBtn').addEventListener('click', () => {
+      easyMode = !easyMode;
+      document.getElementById('easyBtn').classList.toggle('active', easyMode);
+      render();
+    });
+
+    document.getElementById('easyList').addEventListener('click', e => {
+      if (e.target.classList.contains('easy-tag')) {
+        document.getElementById('chordInput').value = e.target.dataset.chord;
+        render();
+      }
+    });
+
+    document.querySelectorAll('.cols-switch button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cols-switch button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const grid = document.getElementById('grid');
+        grid.className = `grid cols-${btn.dataset.cols}`;
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
